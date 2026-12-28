@@ -50,6 +50,10 @@ class CalendarPermission(models.Model):
 
 
 # スケジュールモデル
+def default_repeat_end():
+    return timezone.now() + timedelta(days=1000)
+
+
 class Event(models.Model):
     ###############################################################
     # field名はfullcalendarのプロパティに合わせる（propertyが存在しないものは最下部にまとまておく
@@ -93,7 +97,7 @@ class Event(models.Model):
     # stop = models.DateTimeField(verbose_name="繰り返し終了日", default=timedelta(days=7), null=True, blank=True)
     stop = models.DateTimeField(
         verbose_name="繰り返し終了日",
-        default=timezone.now() + timedelta(days=1000),
+        default=default_repeat_end,
         null=True,
         blank=True,
     )
