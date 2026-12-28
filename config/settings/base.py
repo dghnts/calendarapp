@@ -27,7 +27,6 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     # templateでの演算を可能にする
-    "mathfilters",
     # custom template filterの読み込み
     "schedule.templatetags.schedule_extras",
 ]
@@ -135,21 +134,18 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # ログイン時の認証方法はemailとパスワードとする
-ACCOUNT_AUTHENTICATION_METHOD = "email"
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["username*", "email*", "password1*", "password2*"]
 
-# ユーザー登録画面でユーザー名(ユーザーID)を入力する
-ACCOUNT_USERNAME_REQUIRED = "False"
 
 # ユーザー登録時に入力したメールアドレスに、確認メールを送信する事を必須(mandatory)とする
-ACCOUNT_EMAIL_VARIFICATION = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 
-# ユーザー登録画面でメールアドレス入力を要求する(True)
-ACCOUNT_EMAIL_REQUIRED = True
 
 # e-mail設定
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = os.environ["EMAIL_HOST_USER"]
-EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
