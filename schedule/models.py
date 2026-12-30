@@ -1,4 +1,7 @@
+from django.core.exceptions import ValidationError
+
 from django.db import models
+
 from datetime import datetime, timedelta
 from django.utils import timezone
 
@@ -33,7 +36,6 @@ class Calendar(models.Model):
 
 
 class CalendarPermission(models.Model):
-
     calendar = models.ForeignKey(
         Calendar, verbose_name="カレンダー", on_delete=models.CASCADE
     )
@@ -41,12 +43,37 @@ class CalendarPermission(models.Model):
         base.AUTH_USER_MODEL, verbose_name="対象ユーザー", on_delete=models.CASCADE
     )
 
-    read = models.BooleanField(verbose_name="読み込み権限", default=False)
     write = models.BooleanField(verbose_name="書き込み権限", default=False)
     chat = models.BooleanField(verbose_name="チャット権限", default=False)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["calendar", "user"], name="unique_calendar_user"
+            ),
+        ]
+
     def __str__(self):
         return self.calendar.name + "_" + self.user.username
+
+    def clean(self) -> None:
+        super().clean()
+
+        # 必須項目の検証はフィールド側に任せる
+        if self.calendar_id is None or self.user_id is None:
+            return
+
+        # 参照先のカレンダーが存在しない場合
+        try:
+            owner_id = self.calendar.user_id
+        except Calendar.DoesNotExist:
+            return
+
+        # 所有者自身への共有を禁止する
+        if owner_id == self.user_id:
+            raise ValidationError(
+                {"user": "カレンダーの所有者自身を共有先に指定することはできません。"}
+            )
 
 
 # スケジュールモデル
@@ -153,7 +180,6 @@ class Event(models.Model):
 
 # TODO: メール通知後に記録するモデル。
 class EventNotified(models.Model):
-
     event = models.ForeignKey(
         Event, verbose_name="紐づくスケジュール", on_delete=models.CASCADE
     )
@@ -198,7 +224,6 @@ class CancelRepeatEvent(models.Model):
 
 ## カレンダーに紐付けるメッセージ
 class Chat(models.Model):
-
     calendar = models.ForeignKey(
         Calendar, verbose_name="カレンダー", on_delete=models.CASCADE
     )
