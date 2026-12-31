@@ -4,7 +4,7 @@ from django.urls import path
 app_name = "schedule"
 
 urlpatterns = [
-    path("", views.index, name="index"),   
+    path("", views.index, name="index"),
     path("calendar/<int:pk>", views.calendar, name="calendar"),
     path("create_calendar", views.create_calendar, name="createcalendar"),
     path("delete_calendar/<int:pk>", views.delete_calendar, name="delete_calendar"),
@@ -31,5 +31,5 @@ urlpatterns = [
     # チャット用のURL
     path("create_chat/<int:pk>/", views.create_chat, name="create_chat"),
     path("delete_chat/<int:pk>/", views.delete_chat, name="delete_chat"),
-    path("update_chat/<int:pk>/", views.update_chat, name="update_chat")
+    path("update_chat/<int:pk>/", views.update_chat, name="update_chat"),
 ]

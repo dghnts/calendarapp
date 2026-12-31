@@ -10,6 +10,7 @@ from django.core.mail import send_mail
 
 import uuid
 
+
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     """
     An abstract base class implementing a fully featured User model with
@@ -19,7 +20,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     """
 
     username_validator = UnicodeUsernameValidator()
-    
+
     id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
     username = models.CharField(
         _("username"),
@@ -33,19 +34,18 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
             "unique": _("A user with that username already exists."),
         },
     )
-    
-    
+
     first_name = models.CharField(_("first name"), max_length=150, blank=True)
     last_name = models.CharField(_("last name"), max_length=150, blank=True)
-    
+
     email = models.EmailField(_("email address"), unique=True)
-    
+
     is_staff = models.BooleanField(
         _("staff status"),
         default=False,
         help_text=_("Designates whether the user can log into this admin site."),
     )
-    
+
     is_active = models.BooleanField(
         _("active"),
         default=True,
@@ -54,7 +54,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
             "Unselect this instead of deleting accounts."
         ),
     )
-    
+
     date_joined = models.DateTimeField(_("date joined"), default=timezone.now)
 
     objects = UserManager()

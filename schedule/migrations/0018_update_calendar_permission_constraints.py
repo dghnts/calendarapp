@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("schedule", "0017_cleanup_calendar_permissions"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

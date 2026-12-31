@@ -9,12 +9,15 @@ class AccountTests(TestCase):
 
     def test_signup_sends_confirmation(self):
         self.assertEqual(self.client.get("/accounts/signup/").status_code, 200)
-        response = self.client.post("/accounts/signup/", {
-            "username": "sample",
-            "email": "sample@example.com",
-            "password1": "a-test-Password-9137",
-            "password2": "a-test-Password-9137",
-        })
+        response = self.client.post(
+            "/accounts/signup/",
+            {
+                "username": "sample",
+                "email": "sample@example.com",
+                "password1": "a-test-Password-9137",
+                "password2": "a-test-Password-9137",
+            },
+        )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(len(mail.outbox), 1)
         self.assertNotIn("_auth_user_id", self.client.session)

@@ -33,4 +33,3 @@ MEDIA_ROOT = "/var/www/{}/media".format(BASE_DIR.name)
 
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
-

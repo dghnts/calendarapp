@@ -6,20 +6,26 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('schedule', '0013_alter_event_stop'),
+        ("schedule", "0013_alter_event_stop"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.RenameModel(
-            old_name='CalendarMessage',
-            new_name='Chat',
+            old_name="CalendarMessage",
+            new_name="Chat",
         ),
         migrations.AlterField(
-            model_name='event',
-            name='stop',
-            field=models.DateTimeField(blank=True, default=datetime.datetime(2027, 5, 10, 0, 0, 26, 985010, tzinfo=datetime.timezone.utc), null=True, verbose_name='繰り返し終了日'),
+            model_name="event",
+            name="stop",
+            field=models.DateTimeField(
+                blank=True,
+                default=datetime.datetime(
+                    2027, 5, 10, 0, 0, 26, 985010, tzinfo=datetime.timezone.utc
+                ),
+                null=True,
+                verbose_name="繰り返し終了日",
+            ),
         ),
     ]

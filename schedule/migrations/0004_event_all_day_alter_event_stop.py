@@ -5,20 +5,26 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('schedule', '0003_alter_event_stop'),
+        ("schedule", "0003_alter_event_stop"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='event',
-            name='all_day',
-            field=models.BooleanField(default=False, verbose_name='終日イベント'),
+            model_name="event",
+            name="all_day",
+            field=models.BooleanField(default=False, verbose_name="終日イベント"),
         ),
         migrations.AlterField(
-            model_name='event',
-            name='stop',
-            field=models.DateTimeField(blank=True, default=datetime.datetime(2026, 7, 5, 0, 44, 55, 693592, tzinfo=datetime.timezone.utc), null=True, verbose_name='繰り返し終了日'),
+            model_name="event",
+            name="stop",
+            field=models.DateTimeField(
+                blank=True,
+                default=datetime.datetime(
+                    2026, 7, 5, 0, 44, 55, 693592, tzinfo=datetime.timezone.utc
+                ),
+                null=True,
+                verbose_name="繰り返し終了日",
+            ),
         ),
     ]
