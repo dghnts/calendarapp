@@ -24,7 +24,7 @@ from json import dumps
 from django.utils.timezone import localtime
 from datetime import datetime, timedelta
 
-from . import create_new_events
+from . import create_expanded_events
 
 from django.http.response import JsonResponse
 from django.template.loader import render_to_string
@@ -61,27 +61,27 @@ class CalendarView(LoginRequiredMixin, View):
             # print("読み込み権限の確認")
 
             # 現在表示しているカレンダーのオブジェクトを取得
-            calendarobj = Calendar.objects.filter(id=pk).first()
+            calendar = Calendar.objects.filter(id=pk).first()
             # 現在表示しているカレンダーに紐づいているイベントをすべて取得
-            eventsobj = Event.objects.filter(calendar=calendarobj)
+            events = Event.objects.filter(calendar=calendar)
 
             # 全ての登録されたスケジュールに対して以下の処理を実行する
-            new_eventsobj = create_new_events.create(eventsobj)
+            expanded_events = create_expanded_events.create(events)
 
             # カレンダーに登録するイベントのデータを登録するリストを作成
-            event_list = []
-            for event in new_eventsobj:
-                event_list.append(event.create_json_data())
+            event_data = []
+            for event in expanded_events:
+                event_data.append(event.create_json_data())
 
             # 繰り返しをキャンセルしたイベントのデータを登録するリストを作成
             event_cancel_list = []
-            for cancel_event in CancelRepeatEvent.objects.all():
-                event_cancel_list.append(cancel_event.create_json_data())
+            for cancellation in CancelRepeatEvent.objects.all():
+                event_cancel_list.append(cancellation.create_json_data())
 
-            context["events"] = dumps(event_list)
+            context["events"] = dumps(event_data)
             context["events_cancel"] = dumps(event_cancel_list)
-            context["eventsobj"] = new_eventsobj
-            context["calendar"] = calendarobj
+            context["eventsobj"] = expanded_events
+            context["calendar"] = calendar
             context["chats"] = Chat.objects.filter(calendar=pk)
             # print(context["events"])
             permissions = CalendarPermission.objects.filter(calendar=pk)
@@ -108,7 +108,7 @@ class CalendarView(LoginRequiredMixin, View):
         copied["end"] = copied["end_day"] + " " + copied["end_time"]
 
         print(request.POST)
-        if "all_day" in copied.keys():
+        if "all_day" in copied:
             copied["all_day"] = True
             print("これは終日のイベントです")
 
@@ -375,26 +375,26 @@ class EventRepeatCancelDeleteView(View):
             event_repeat_cancel.delete()
 
         # キャンセルを取り消す繰り返しイベントに紐づいているカレンダーを取得
-        calendarobj = Calendar.objects.filter(
+        calendar = Calendar.objects.filter(
             id=event_repeat_cancel.event.calendar.id
         ).first()
         # 現在表示しているカレンダーに紐づいているイベントをすべて取得
-        eventsobj = Event.objects.filter(calendar=calendarobj)
+        events = Event.objects.filter(calendar=calendar)
 
         # 全ての登録されたイベントをjson形式に変換
-        new_eventsobj = create_new_events.create(eventsobj)
+        expanded_events = create_expanded_events.create(events)
 
         # カレンダーに登録するイベントのデータを登録するリストを作成
-        event_list = []
-        for event in new_eventsobj:
-            event_list.append(event.create_json_data())
+        event_data = []
+        for event in expanded_events:
+            event_data.append(event.create_json_data())
 
         # 繰り返しをキャンセルしたイベントのデータを登録するリストを作成
         event_cancel_list = []
-        for cancel_event in CancelRepeatEvent.objects.all():
-            event_cancel_list.append(cancel_event.create_json_data())
+        for cancellation in CancelRepeatEvent.objects.all():
+            event_cancel_list.append(cancellation.create_json_data())
 
-        json["events"] = dumps(event_list)
+        json["events"] = dumps(event_data)
         json["events_cancel"] = dumps(event_cancel_list)
 
         return JsonResponse(json)

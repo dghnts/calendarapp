@@ -170,21 +170,21 @@ window.addEventListener("load" , function (){
                         event_cancel_calendar.addEventSource(new_cancel_events);
 
                         // 更新したイベントのjsondataを変数に格納
-                        let new_events = JSON.parse(json["events"]);
+                        let expanded_events = JSON.parse(json["events"]);
                         
                         // calendar,event_list_calendarのイベントを削除し、新しいものに更新する
                         let calendar_source = calendar.getEventSources();
                         calendar_source.forEach((source) => {
                             source.remove();
                         });
-                        new_events = JSON.parse(json["events"]);
-                        calendar.addEventSource(new_events);
+                        expanded_events = JSON.parse(json["events"]);
+                        calendar.addEventSource(expanded_events);
 
                         let event_list_calendar_source = event_list_calendar.getEventSources();
                         event_list_calendar_source.forEach((source) => {
                             source.remove();
                         });
-                        event_list_calendar.addEventSource(new_events);
+                        event_list_calendar.addEventSource(expanded_events);
                     }
                 }
             }
