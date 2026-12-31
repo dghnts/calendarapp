@@ -41,23 +41,23 @@
 {% endblock %}
 {% block header %}
   {# {% include "common/base.html" %}#}
-  {% include 'schedule/permission/edit.html' %}
+  {% include "schedule/permission/edit.html" %}
 {% endblock %}
 {% block main %}
   <div class="container-fluid">
     <div class="row mt-3">
       <!-- カレンダー -->
       <div class="col-lg-6 col-md-12 mb-3">
-        <div class="p-3" id='calendar'></div>
+        <div class="p-3" id="calendar"></div>
       </div>
       <!-- 予定一覧・キャンセルリスト・削除ボタン-->
       <div class="col-lg-3 col-md-6 p-3 mb-3">
         <h5 class="text-center">予定一覧</h5>
-        <div class="p-2" id='event_list_calendar'></div>
+        <div class="p-2" id="event_list_calendar"></div>
         <h5 class="text-center">キャンセルリスト</h5>
-        <div class="p-2" id='event_cancel_calendar'></div>
+        <div class="p-2" id="event_cancel_calendar"></div>
         <form action="{% url 'schedule:delete_calendar' calendar.id %}"
-              method="POST">
+              method="post">
           {% csrf_token %}
           <button class="btn btn-danger mt-auto w-100" type="submit">このカレンダーを削除する</button>
         </form>
@@ -66,21 +66,19 @@
       <div class="col-lg-3 col-md-6 p-3 mb-3">
         <h5 class="text-center">チャット</h5>
         {# TODO:contextprocessorを使って、ユーザーのアクセス権をコンテキストに与え、↓をif文で表示・非表示 ? #}
-
-          {% if user_permissions.chat %}
-            <form id="create_chat_form">
-              {% csrf_token %}
-              <textarea class="form-control mb-2" name="content"></textarea>
-              <button class="btn btn-primary mb-2 w-100" type="submit">投稿</button>
-            </form>
-          {% endif %}
-        <div class="chat_container overflow-auto" style="height:300px">
-          {% include "schedule/chat_content.html" %}
-        </div>
+        {% if user_permissions.chat %}
+          <form id="create_chat_form">
+            {% csrf_token %}
+            <textarea class="form-control mb-2" name="content"></textarea>
+            <button class="btn btn-primary mb-2 w-100" type="submit">投稿</button>
+          </form>
+        {% endif %}
+        <div class="chat_container overflow-auto">{% include "schedule/chat_content.html" %}</div>
       </div>
     </div>
     <!-- 書き込み権限がある場合modalを表示する -->
     {% if user_permissions.write %}
       {% include "schedule/event_register.html" %}
     {% endif %}
-  {% endblock %}
+  </div>
+{% endblock %}

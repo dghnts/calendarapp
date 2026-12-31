@@ -2,39 +2,39 @@
 {% load i18n %}
 <!DOCTYPE html>
 <html lang="ja"d>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>
-            {% block page_title %}{% endblock %}
-        </title>
-        <!-- bootstrap -->
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-              rel="stylesheet"
-              integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
-              crossorigin="anonymous">
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
-                integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
-                crossorigin="anonymous"></script>
-        <link rel="stylesheet"
-              href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-        <!-- fontawesome -->
-        <link rel="stylesheet"
-              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-        <!-- css -->
-        <link rel="stylesheet" href="{% static 'common/css/common.css' %}">
-        {% block extra_head %}{% endblock %}
-        <!-- js -->
-        <script src="{% static 'schedule/js/permission/common.js' %}"></script>
-    </head>
-    <body>
-        <header data-bs-theme="dark">
-            {% include "common/navbar.html" %}
-        </header>
-        {% include "common/message.html" %}
-        <main>
-            {% block main %}{% endblock %}
-            {% include "schedule/permission/form.html" %}
-        </main>
-    </body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      {% block page_title %}{% endblock %}
+    </title>
+    <!-- bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+          crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+            crossorigin="anonymous"></script>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- fontawesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- css -->
+    <link rel="stylesheet" href="{% static 'common/css/common.css' %}">
+    {% block extra_head %}{% endblock %}
+    <!-- js -->
+    <script src="{% static 'schedule/js/permission/common.js' %}"></script>
+  </head>
+  <body>
+    <header data-bs-theme="dark">
+      {% include "common/navbar.html" %}
+    </header>
+    {% include "common/message.html" %}
+    <main>
+      {% block main %}{% endblock %}
+      {% include "schedule/permission/form.html" %}
+    </main>
+  </body>
 </html>

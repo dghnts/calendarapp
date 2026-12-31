@@ -1,12 +1,22 @@
-<button type="button" id="register" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop" style="display:none">
-</button>
-<div class="modal" id="staticBackdrop" data-bs-backdrop="static" tabindex="-1">
+<button type="button"
+        id="register"
+        class="btn btn-primary"
+        data-bs-toggle="modal"
+        data-bs-target="#staticBackdrop"
+        style="display:none"></button>
+<div class="modal"
+     id="staticBackdrop"
+     data-bs-backdrop="static"
+     tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">イベント編集画面</h5>
         <!-- modal終了のボタン -->
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="" name="event_edit" method="post" id="event_edit">
@@ -18,14 +28,14 @@
               <input type="text" class="form-control" name="title" placeholder="イベントの内容">
             </li>
             <li id="start_input">
-                <label for="start_day" class="form-label">開始日</label>
-                <input type="text" id="start_day" name="start_day" readonly> 
-                <input type="text" id="start_time" name="start_time" readonly>
+              <label for="start_day" class="form-label">開始日</label>
+              <input type="text" id="start_day" name="start_day" readonly>
+              <input type="text" id="start_time" name="start_time" readonly>
             </li>
             <li id="end_input">
-                <label for="end_day">終了日</label>
-                <input type="text" id="end_day" name="end_day" readonly>
-                <input type="text" id="end_time" name="end_time" readonly>
+              <label for="end_day">終了日</label>
+              <input type="text" id="end_day" name="end_day" readonly>
+              <input type="text" id="end_time" name="end_time" readonly>
             </li>
             <li>
               <label for="all_day" class="form-label">終日</label>
@@ -46,12 +56,12 @@
         </form>
       </div>
       <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" form="event_edit">保存</button>
-            <form action="" name="delete_event" method="post">
-              {% csrf_token %}
-              <input hidden type="text" name="cancel_dt">
-              <input type="submit" value="削除">
-            </form>
+        <button type="submit" class="btn btn-primary" form="event_edit">保存</button>
+        <form action="" name="delete_event" method="post">
+          {% csrf_token %}
+          <input hidden type="text" name="cancel_dt">
+          <input type="submit" value="削除">
+        </form>
       </div>
     </div>
   </div>
