@@ -30,6 +30,7 @@ window.addEventListener("load" , function (){
      // カレンダーに関する設定 ///////////////////////////////////////////////////////////////////
     // カレンダーの要素を取得
     var calendarEl = document.querySelector('#calendar');
+    const canEditEvent = calendarEl.dataset.canEditEvent === "true";
     let delete_event_form = document.delete_event
  
     // オブジェクトを作成 Fullcalendarを実行。引数は要素と表示するカレンダーの設定
@@ -44,8 +45,11 @@ window.addEventListener("load" , function (){
         buttonIcons: true,
         initialView: "dayGridMonth",
         //日付の（複数）選択を可能にする
-        selectable: true,
+        selectable: canEditEvent,
         select: function(info) {
+            if (!canEditEvent) {
+                return;
+            }
             //イベント登録画面の初期化
             event_modal_reset();
 
@@ -99,7 +103,7 @@ window.addEventListener("load" , function (){
         eventClick: function(info) {
             event_click(info);
         },
-        editable: true,
+        editable: canEditEvent,
         dayMaxEvents: true,
     });
     calendar.render();
@@ -137,6 +141,9 @@ window.addEventListener("load" , function (){
         events: events_cancel,
         //イベントをクリックしたときの処理
         eventClick: function(info) {
+            if (!canEditEvent) {
+                return;
+            }
             event_id            = info.event.id;
             const csrftoken = Cookies.get('csrftoken');
             const url       = event_repeat_cancel_delete_url.replace("0",event_id)
@@ -193,7 +200,7 @@ window.addEventListener("load" , function (){
     event_cancel_calendar.render();
 
 
-    all_day_check.addEventListener("click",() =>{change_end_date_format();});
+    all_day_check?.addEventListener("click",() =>{change_end_date_format();});
 
     //終了日の入力方法を変更する（時間or日付）
     function change_end_date_format(){
@@ -223,6 +230,9 @@ window.addEventListener("load" , function (){
     }
 
     function event_click(info){
+        if (!canEditEvent) {
+            return;
+        }
         event_id = info.event.id;
         title = info.event.title;
 

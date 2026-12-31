@@ -38,7 +38,7 @@
       </ul>
       <div class="d-lg-flex gap-2 col-lg-3 justify-content-lg-end text-nowrap">
         {% if user.is_authenticated %}
-          {% if calendar %}
+          {% if calendar and is_owner %}
             {% include "schedule/permission/edit.html" %}
           {% endif %}
           {% include "schedule/create_calendar_button.html" %}

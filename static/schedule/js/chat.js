@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document
         .querySelector("#create_chat_form")
-        .addEventListener("submit", function (e) {
+        ?.addEventListener("submit", function (e) {
             e.preventDefault();
 
             const url = "/create_chat/" + calendarId + "/";

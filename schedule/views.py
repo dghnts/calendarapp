@@ -1,37 +1,36 @@
-from django.shortcuts import render, redirect
-from django.views import View
-from .forms import EventForm
-from .models import (
-    Event,
-    Calendar,
-    CalendarPermission,
-    Chat,
-    CancelRepeatEvent,
-)
-from .forms import (
-    EventForm,
-    CalendarForm,
-    CalendarPermissionForm,
-    ChatForm,
-    CancelRepeatEventForm,
-)
-
-from config import settings
+from datetime import datetime
+from json import dumps
 
 from django.contrib import messages
-
-from json import dumps
-from django.utils.timezone import localtime
-from datetime import datetime, timedelta
+from django.contrib.auth import get_user_model
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404
+from django.http.response import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.views import View
 
 from . import create_expanded_events
-
-from django.http.response import JsonResponse
-from django.template.loader import render_to_string
-
-from django.contrib.auth import get_user_model
-
-from django.contrib.auth.mixins import LoginRequiredMixin
+from .forms import (
+    CalendarForm,
+    CalendarPermissionForm,
+    CancelRepeatEventForm,
+    ChatForm,
+    EventForm,
+)
+from .models import (
+    Calendar,
+    CalendarPermission,
+    CancelRepeatEvent,
+    Chat,
+    Event,
+)
+from .permissions import (
+    can_edit_event,
+    can_post_chat,
+    can_view_calendar,
+    is_calendar_owner,
+)
 
 
 class IndexView(LoginRequiredMixin, View):
@@ -44,62 +43,61 @@ index = IndexView.as_view()
 
 # カレンダーを表示させるview
 class CalendarView(LoginRequiredMixin, View):
-    def get(self, request, *args, **kwargs):
+    def get(self, request, pk, *args, **kwargs):
         context = {}
-        if not "pk" in kwargs.keys():
-            return render(request, "schedule/index.html")
-        else:
-            pk = kwargs["pk"]
-            if not CalendarPermission.objects.filter(
-                calendar=pk, user=request.user, read=True
-            ).exists():
-                messages.error(
-                    request,
-                    "あなたにはこのカレンダーへのアクセス権（読み込み権限）がありません",
-                )
-                return redirect("schedule:index")
-            # print("読み込み権限の確認")
+        # カレンダーの取得
+        calendar = get_object_or_404(Calendar, pk=pk)
 
-            # 現在表示しているカレンダーのオブジェクトを取得
-            calendar = Calendar.objects.filter(id=pk).first()
-            # 現在表示しているカレンダーに紐づいているイベントをすべて取得
-            events = Event.objects.filter(calendar=calendar)
+        # 閲覧権限の確認
+        if not can_view_calendar(request.user, calendar):
+            raise Http404
 
-            # 全ての登録されたスケジュールに対して以下の処理を実行する
-            expanded_events = create_expanded_events.create(events)
+        # 現在表示しているカレンダーに紐づいているイベントをすべて取得
+        events = Event.objects.filter(calendar=calendar)
 
-            # カレンダーに登録するイベントのデータを登録するリストを作成
-            event_data = []
-            for event in expanded_events:
-                event_data.append(event.create_json_data())
+        # 全ての登録されたスケジュールに対して以下の処理を実行する
+        expanded_events = create_expanded_events.create(events)
 
-            # 繰り返しをキャンセルしたイベントのデータを登録するリストを作成
-            event_cancel_list = []
-            for cancellation in CancelRepeatEvent.objects.all():
-                event_cancel_list.append(cancellation.create_json_data())
+        # カレンダーに登録するイベントのデータを登録するリストを作成
+        event_data = []
+        for event in expanded_events:
+            event_data.append(event.create_json_data())
 
-            context["events"] = dumps(event_data)
-            context["events_cancel"] = dumps(event_cancel_list)
-            context["eventsobj"] = expanded_events
-            context["calendar"] = calendar
-            context["chats"] = Chat.objects.filter(calendar=pk)
-            # print(context["events"])
-            permissions = CalendarPermission.objects.filter(calendar=pk)
+        # 繰り返しをキャンセルしたイベントのデータを登録するリストを作成
+        cancellation_data = []
+        cancellations = CancelRepeatEvent.objects.filter(
+            event__calendar=calendar
+        ).select_related("event")
+
+        for cancellation in cancellations:
+            cancellation_data.append(cancellation.create_json_data())
+
+        # ログインユーザーの権限判定
+        is_owner = is_calendar_owner(request.user, calendar)
+
+        context["events"] = dumps(event_data)
+        context["events_cancel"] = dumps(cancellation_data)
+        context["eventsobj"] = expanded_events
+        context["calendar"] = calendar
+        context["chats"] = Chat.objects.filter(calendar=calendar)
+        # 権限情報
+        context["is_owner"] = is_owner
+        context["can_edit_event"] = can_edit_event(request.user, calendar)
+        context["can_post_chat"] = can_post_chat(request.user, calendar)
+
+        if is_owner:
+            permissions = CalendarPermission.objects.filter(
+                calendar=calendar
+            ).select_related("user")
 
             for permission in permissions:
-                # value_sum
-                # read = True -> 0
-                # read = True -> +1
-                # read = true -> +2
-                value_sum = (
-                    permission.read * 0 + permission.write * 1 + permission.chat * 2
-                )
-                permission.select = value_sum
+                # 予定編集権限を1、チャット投稿権限を2として選択値に変換
+                permission.select = int(permission.write) + int(permission.chat) * 2
 
             context["calendar_permissions"] = permissions
-            context["user_permissions"] = permissions.filter(user=request.user).first()
 
-            return render(request, "schedule/calendar.html", context)
+
+        return render(request, "schedule/calendar.html", context)
 
     def post(self, request, pk, *args, **kwargs):
         copied = request.POST.copy()
