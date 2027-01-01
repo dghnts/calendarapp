@@ -18,12 +18,12 @@
 }
 
 /*権限周りのレイアウト*/
-.permission_form li {
+.calendar-permission-row li {
     list-style: none;
     margin-bottom: 0.5rem;
 }
 
-.permission_form label {
+.calendar-permission-row label {
     width: 134px;
 }
 

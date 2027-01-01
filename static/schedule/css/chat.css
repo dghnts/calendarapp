@@ -1,17 +1,17 @@
-.chat_content {
+.chat-header {
     position: relative;
 }
 
-.settings_button {
+.chat-settings-button {
     position: absolute;
     right: 0;
 }
 
-.settings_menu {
+.chat-settings-menu {
     position: absolute;
     right: 25px;
 }
 
-.chat_container {
+.chat-container {
     height: 300px;
 }
