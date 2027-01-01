@@ -1,9 +1,9 @@
 window.addEventListener("load", () => {
     const permission_form_edit_add = document.querySelector(
-        "#permission_form_edit_add"
+        "#calendar-permission-add-button"
     );
     const permission_form_edit_area = document.querySelector(
-        "#permission_form_edit_area"
+        "#calendar-permission-list"
     );
 
     // ユーザー権限の連想配列
@@ -16,7 +16,7 @@ window.addEventListener("load", () => {
 
     // 登録済みの権限の一覧を取得
     const permission_forms =
-        permission_form_edit_area.querySelectorAll(".permission_form");
+        permission_form_edit_area.querySelectorAll(".calendar-permission-row");
 
     // 全ての権限に対して以下の処理を行う
     permission_forms.forEach((permission_form) => {

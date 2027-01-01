@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setSettignsButton();
 
     document
-        .querySelector("#create_chat_form")
+        .querySelector("#chat-create-form")
         ?.addEventListener("submit", function (e) {
             e.preventDefault();
 
@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 .then((data) => {
                     if (data.success) {
                         const chatContainer =
-                            document.querySelector(".chat_container");
+                            document.querySelector(".chat-container");
 
                         //入力フォームの初期化
                         this.reset();
@@ -37,11 +37,11 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function setSettignsButton() {
-    document.querySelectorAll(".settings_button").forEach((button) => {
+    document.querySelectorAll(".chat-settings-button").forEach((button) => {
         button.addEventListener("click", function () {
             var chatId = this.dataset.id;
             var menu = document.querySelector(
-                '.settings_menu[data-id="' + chatId + '"]'
+                '.chat-settings-menu[data-id="' + chatId + '"]'
             );
 
             menu.style.display =
@@ -50,14 +50,14 @@ function setSettignsButton() {
     });
 
     // 編集ボタンを押したとき，メニューと元のコンテンツを非表示にする
-    document.querySelectorAll(".update_link").forEach((link) => {
+    document.querySelectorAll(".chat-edit-link").forEach((link) => {
         link.addEventListener("click", function (e) {
             e.preventDefault();
             const chatId = this.dataset.id;
-            const contentP = document.querySelector("#chat_content_" + chatId);
-            const form = document.querySelector("#update_chat_" + chatId);
+            const contentP = document.querySelector("#chat-content-" + chatId);
+            const form = document.querySelector("#chat-edit-form-" + chatId);
             const menu = document.querySelector(
-                '.settings_menu[data-id="' + chatId + '"]'
+                '.chat-settings-menu[data-id="' + chatId + '"]'
             );
 
             menu.style.display = "none";
@@ -66,13 +66,13 @@ function setSettignsButton() {
         });
     });
 
-    document.querySelectorAll(".update_form").forEach((form) => {
+    document.querySelectorAll(".chat-edit-form").forEach((form) => {
         form.addEventListener("submit", function (e) {
             e.preventDefault();
 
             const chatId = this.dataset.id;
             const url = "/update_chat/" + chatId + "/";
-            const form = document.querySelector("#update_chat_" + chatId);
+            const form = document.querySelector("#chat-edit-form-" + chatId);
             const submitter = form.querySelector(
                 "[name=update_button_" + chatId + "]"
             );
@@ -86,7 +86,7 @@ function setSettignsButton() {
                 .then((data) => {
                     if (data.success) {
                         const chatDiv = document.querySelector(
-                            "#chat_content_" + chatId
+                            "#chat-content-" + chatId
                         );
                         chatDiv.innerHTML = data.content;
                         chatDiv.style.display = "block";
@@ -101,13 +101,13 @@ function setSettignsButton() {
         });
     });
 
-    document.querySelectorAll(".delete_link").forEach((link) => {
+    document.querySelectorAll(".chat-delete-link").forEach((link) => {
         link.addEventListener("click", function (e) {
             e.preventDefault();
 
             const chatId = this.dataset.id;
             const url = "/delete_chat/" + chatId + "/";
-            const form = document.querySelector("#delete_chat_" + chatId);
+            const form = document.querySelector("#chat-delete-form-" + chatId);
             const submitter = form.querySelector(
                 "[name=delete_button" + chatId + "]"
             );
@@ -121,7 +121,7 @@ function setSettignsButton() {
                 .then((data) => {
                     if (data.success) {
                         const chatContainer =
-                            document.querySelector(".chat_container");
+                            document.querySelector(".chat-container");
 
                         chatContainer.innerHTML = data.chats;
                         setSettignsButton();

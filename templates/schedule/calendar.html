@@ -53,11 +53,12 @@
       <!-- 予定一覧・キャンセルリスト・削除ボタン-->
       <div class="col-lg-3 col-md-6 p-3 mb-3">
         <h5 class="text-center">予定一覧</h5>
-        <div class="p-2" id="event_list_calendar"></div>
+        <div class="p-2" id="event-list"></div>
         <h5 class="text-center">キャンセルリスト</h5>
-        <div class="p-2" id="event_cancel_calendar"></div>
+        <div class="p-2" id="cancellation-list"></div>
         {% if is_owner %}
-          <form action="{% url 'schedule:delete_calendar' calendar.id %}"
+          <form id="calendar-delete-form"
+                action="{% url 'schedule:delete_calendar' calendar.id %}"
                 method="post">
             {% csrf_token %}
             <button class="btn btn-danger mt-auto w-100" type="submit">このカレンダーを削除する</button>
@@ -68,13 +69,13 @@
       <div class="col-lg-3 col-md-6 p-3 mb-3">
         <h5 class="text-center">チャット</h5>
         {% if can_post_chat %}
-          <form id="create_chat_form">
+          <form id="chat-create-form">
             {% csrf_token %}
             <textarea class="form-control mb-2" name="content"></textarea>
             <button class="btn btn-primary mb-2 w-100" type="submit">投稿</button>
           </form>
         {% endif %}
-        <div class="chat_container overflow-auto">{% include "schedule/chat_content.html" %}</div>
+        <div class="chat-container overflow-auto">{% include "schedule/chat_content.html" %}</div>
       </div>
     </div>
     <!-- 書き込み権限がある場合modalを表示する -->

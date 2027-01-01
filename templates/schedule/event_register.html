@@ -1,11 +1,11 @@
 <button type="button"
-        id="register"
+        id="event-modal-button"
         class="btn btn-primary"
         data-bs-toggle="modal"
-        data-bs-target="#staticBackdrop"
+        data-bs-target="#event-modal"
         style="display:none"></button>
 <div class="modal"
-     id="staticBackdrop"
+     id="event-modal"
      data-bs-backdrop="static"
      tabindex="-1">
   <div class="modal-dialog modal-lg">
@@ -19,45 +19,60 @@
                 aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <form action="" name="event_edit" method="post" id="event_edit">
+        <form action="" method="post" id="event-form">
           {% csrf_token %}
           <input type="hidden" name="calendar" value="{{ calendar.id }}">
-          <ul id="input_event">
+          <ul id="event-fields">
             <li>
-              <label for="content" class="form-label">タイトル</label>
-              <input type="text" class="form-control" name="title" placeholder="イベントの内容">
+              <label for="event-title" class="form-label">タイトル</label>
+              <input type="text"
+                     id="event-title"
+                     class="form-control"
+                     name="title"
+                     placeholder="イベントの内容">
             </li>
-            <li id="start_input">
-              <label for="start_day" class="form-label">開始日</label>
-              <input type="text" id="start_day" name="start_day" readonly>
-              <input type="text" id="start_time" name="start_time" readonly>
+            <li id="event-start-fields">
+              <label for="event-start-date" class="form-label">開始日</label>
+              <input type="text" id="event-start-date" name="start_day" readonly>
+              <input type="text"
+                     id="event-start-time"
+                     name="start_time"
+                     aria-label="開始時間"
+                     readonly>
             </li>
-            <li id="end_input">
-              <label for="end_day">終了日</label>
-              <input type="text" id="end_day" name="end_day" readonly>
-              <input type="text" id="end_time" name="end_time" readonly>
+            <li id="event-end-fields">
+              <label for="event-end-date">終了日</label>
+              <input type="text" id="event-end-date" name="end_day" readonly>
+              <input type="text"
+                     id="event-end-time"
+                     name="end_time"
+                     aria-label="終了時間"
+                     readonly>
             </li>
             <li>
-              <label for="all_day" class="form-label">終日</label>
-              <input type="checkbox" name="all_day">
+              <label for="event-all-day" class="form-label">終日</label>
+              <input type="checkbox" id="event-all-day" name="all_day">
             </li>
-            <a data-bs-toggle="collapse" href="#repeat">繰り返し設定</a>
-            <li id="repeat" class="collapse">
-              <div id="repeat_period">
-                <label for="repeat" class="form-label">繰り返し期間</label>
-                <input type="number" name="repeat" placeholder="日">
+            <a data-bs-toggle="collapse" href="#event-repeat-settings">繰り返し設定</a>
+            <li id="event-repeat-settings" class="collapse">
+              <div id="event-repeat-interval-fields">
+                <label for="event-repeat-interval" class="form-label">繰り返し期間</label>
+                <input type="number"
+                       id="event-repeat-interval"
+                       name="repeat"
+                       placeholder="日">
               </div>
-              <div id="repeat_stop">
-                <label for="stop" class="form-label">繰り返し終了日時</label>
-                <input type="text" name="stop" readonly>
+              <div id="event-repeat-end-fields">
+                <label for="event-repeat-end-date" class="form-label">繰り返し終了日時</label>
+                <input type="text" id="event-repeat-end-date" name="stop" readonly>
               </div>
             </li>
           </ul>
         </form>
       </div>
       <div class="modal-footer">
-        <button type="submit" class="btn btn-primary" form="event_edit">保存</button>
-        <form action="" name="delete_event" method="post">
+        <button type="submit" class="btn btn-primary" form="event-form">保存</button>
+        <form id="event-delete-form" action="" method="post">
           {% csrf_token %}
           <input hidden type="text" name="cancel_dt">
           <input type="submit" value="削除">

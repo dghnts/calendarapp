@@ -28,11 +28,11 @@ function setupForm(permission_form, authority) {
 
 function addPermissionForm(permission_form_area, authority) {
     const value =
-        permission_form_area.querySelectorAll(".permission_form").length + 1;
+        permission_form_area.querySelectorAll(".calendar-permission-row").length + 1;
 
     // permission_formをコピー
     const permission_form_init_area = document
-        .querySelector("#permission_form_init_area")
+        .querySelector("#calendar-permission-template")
         .children[0].cloneNode(true);
     const authorities = permission_form_init_area.querySelector(".authorities");
 
