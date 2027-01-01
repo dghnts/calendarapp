@@ -1,297 +1,259 @@
-window.addEventListener("load" , function (){ 
-    //flatpckrの設定/////////////////////////////////////////////////////////////////
-    //今日の日付を取得
-    let today = new Date();
+window.addEventListener("load", function () {
+    // 画面要素の取得
+    // 予定登録・編集フォーム
+    const allDayCheckbox = document.querySelector("[name='all_day']");
+    const startDateInput = document.getElementById("start_day");
+    const startTimeInput = document.getElementById("start_time");
+    const endDateInput = document.getElementById("end_day");
+    const endTimeInput = document.getElementById("end_time");
 
-    let hour    = ("0" + String(today.getHours()) ).slice(-2);
-    let minute  = ("0" + String(today.getMinutes()) ).slice(-2);
+    const calendarElement = document.querySelector("#calendar");
+    const canEditEvent = calendarElement.dataset.canEditEvent === "true";
+    const deleteEventForm = document.delete_event;
 
-    let all_day_check       = document.querySelector("[name='all_day']");
-    let start_day                 = document.getElementById("start_day");
-    let start_time          = document.getElementById("start_time");
-    let end_time            = document.getElementById("end_time");
-    let end_day             = document.getElementById("end_day");
-    //let stop                = document.querySelector("[name=stop");
+    const cancellationListElement = document.getElementById(
+        "event_cancel_calendar",
+    );
 
-    // イベント開始日用の設定
-    let config_dt   = { 
-        dateFormat  : "Y-m-d", //変更
-        locale      : "ja",
-        position    : "center",
+    const eventListElement = document.getElementById("event_list_calendar");
+    const titleInput = document.querySelector("[name='title']");
+
+    const repeatEndDateInput = document.querySelector("[name='stop']");
+
+    // 日付・時刻入力の共通設定
+    flatpickr.localize(flatpickr.l10ns.ja);
+
+    const datePickerConfig = {
+        dateFormat: "Y-m-d",
+        locale: "ja",
+        position: "center",
     };
 
-    let config_time = {
-        enableTime  : true,
-        noCalendar  : true, //カレンダーを表示しない
-        dateFormat  : "H:i",
-        time_24hr   : true, //24時間表記
+    const timePickerConfig = {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
     };
 
-     // カレンダーに関する設定 ///////////////////////////////////////////////////////////////////
-    // カレンダーの要素を取得
-    var calendarEl = document.querySelector('#calendar');
-    const canEditEvent = calendarEl.dataset.canEditEvent === "true";
-    let delete_event_form = document.delete_event
- 
-    // オブジェクトを作成 Fullcalendarを実行。引数は要素と表示するカレンダーの設定
-    var calendar = new FullCalendar.Calendar(calendarEl,{
-        headerToolbar: {
-            start: 'prev,next today',
-            center: 'title',
-            end: 'dayGridMonth,timeGridWeek,timeGridDay'
-        },
-        // 表示言語の設定
+    // カレンダーの共通設定
+    const baseCalendarConfig = {
         locale: "ja",
         buttonIcons: true,
+    };
+
+    // 予定一覧・キャンセル一覧の共通設定
+    const listCalendarConfig = {
+        ...baseCalendarConfig,
+        headerToolbar: {
+            left: "prev,today,next",
+            right: "listMonth,listWeek,listDay",
+        },
+        height: "40%",
+        initialView: "listMonth",
+    };
+
+    // カレンダーの初期化
+    // メインカレンダー
+    const calendar = createCalendar(calendarElement, {
+        ...baseCalendarConfig,
+
+        headerToolbar: {
+            start: "prev,next today",
+            center: "title",
+            end: "dayGridMonth,timeGridWeek,timeGridDay",
+        },
+
         initialView: "dayGridMonth",
-        //日付の（複数）選択を可能にする
         selectable: canEditEvent,
-        select: function(info) {
-            if (!canEditEvent) {
-                return;
-            }
-            //イベント登録画面の初期化
-            event_modal_reset();
-
-            // イベントの開始日と終了日をflatpickrで設定できるようにする
-            all_day_check.checked   = false,
-            config_dt.defaultDate   = info.start;
-            config_time.defaultDate   = info.start;
-            flatpickr("#start_day", config_dt);
-            flatpickr("#start_time", config_time);
-
-            config_dt.defaultDate   = info.end;
-            config_time.defaultDate   = info.end;
-            flatpickr("#end_day", config_dt);
-            flatpickr("#end_time", config_time);
-            
-            console.log(start_time.value);
-
-            //初期値の設定
-            ////start_dt.value  = start_day.value   + " "   + start_time.value;
-            ////end_dt.value    = end_day.value     + " "   + end_time.value;
-
-            //イベント作成用のviewへのリンクをaction属性に設定(id=0)
-            document.event_edit.action = edit_event;
-
-            //新規作成時は削除ボタンを非表示にする
-            delete_event_form.style.display ="none";
-
-            if(info.allDay){
-                if(!all_day_check.checked){
-                    all_day_check.click();
-                }
-                //　画面に表示する日付を修正する
-                // 参考：https://fullcalendar.io/docs/select-callback
-                info.end.setDate(info.end.getDate()-1);
-                config_dt.defaultDate = info.end;
-                //　終了日を入力
-                flatpickr("#end_day", config_dt);
-                //end_dt.value  = end_day.value;
-            }else{
-                if(all_day_check.checked){
-                    all_day_check.click();
-                }                
-            }
-            flatpickr("[name='stop']", config_dt);
-            // モーダルをクリックする
-            document.querySelector('#register').click();
-        },
-        
-        events: events,
-        //イベントをクリックしたときの処理
-        eventClick: function(info) {
-            event_click(info);
-        },
         editable: canEditEvent,
         dayMaxEvents: true,
-    });
-    calendar.render();
-
-    var event_list_calendar_El = document.getElementById('event_list_calendar');
-    var event_list_calendar = new FullCalendar.Calendar(event_list_calendar_El,{
-        headerToolbar:{
-            left: 'prev,today,next',
-            right: 'listMonth,listWeek,listDay',
-        },
-        // 表示言語の設定
-        locale: "ja",
-        height: "40%",
-        buttonIcons: true,
-        initialView: "listMonth",
         events: events,
-        //イベントをクリックしたときの処理
-        eventClick: function(info) {
-            event_click(info);
-        }
+        eventClick: handleEventClick,
+        select: handleDateSelect,
     });
-    event_list_calendar.render();
 
-    let event_cancel_calendar_El = document.getElementById('event_cancel_calendar');
-    let event_cancel_calendar = new FullCalendar.Calendar(event_cancel_calendar_El, {
-        headerToolbar: {
-            left: 'prev,today,next',
-            right: 'listMonth,listWeek,listDay'
-        },
-        // 表示言語の設定
-        locale: "ja",
-        height: "40%",
-        buttonIcons: true,
-        initialView: "listMonth",
+    // イベント一覧
+    const eventListCalendar = createCalendar(eventListElement, {
+        ...listCalendarConfig,
+        events: events,
+        eventClick: handleEventClick,
+    });
+
+    // キャンセル一覧
+    const cancellationListCalendar = createCalendar(cancellationListElement, {
+        ...listCalendarConfig,
         events: events_cancel,
-        //イベントをクリックしたときの処理
-        eventClick: function(info) {
-            if (!canEditEvent) {
-                return;
-            }
-            event_id            = info.event.id;
-            const csrftoken = Cookies.get('csrftoken');
-            const url       = event_repeat_cancel_delete_url.replace("0",event_id)
 
-            var res             = confirm("このイベントの繰り返しキャンセルを取り消しますか？");
-            if(res){
-                const request   = new XMLHttpRequest();
-                
-                //送信先とメソッドの指定
-                request.open("POST",url);
-            
-                //ヘッダにCSRFトークンをセットする。
-                request.setRequestHeader("X-CSRFToken", csrftoken);
-            
-                //送信(内容)
-                request.send();
-            
-                //成功時の処理
-                request.onreadystatechange = function() {
-                    if( request.readyState === 4 && request.status === 200 ) {
-                        let json = JSON.parse(request.responseText);
-                        
-                        // 更新したキャンセルイベントのjasondataを変数に格納
-                        let new_cancel_events = JSON.parse(json["events_cancel"]);
-
-                        // event_cancel_calendarのイベントを削除し、新しいものに更新する
-                        let event_cancel_calendar_source = event_cancel_calendar.getEventSources();
-                        event_cancel_calendar_source.forEach((source) => {
-                            source.remove();
-                        });
-                        event_cancel_calendar.addEventSource(new_cancel_events);
-
-                        // 更新したイベントのjsondataを変数に格納
-                        let expanded_events = JSON.parse(json["events"]);
-                        
-                        // calendar,event_list_calendarのイベントを削除し、新しいものに更新する
-                        let calendar_source = calendar.getEventSources();
-                        calendar_source.forEach((source) => {
-                            source.remove();
-                        });
-                        expanded_events = JSON.parse(json["events"]);
-                        calendar.addEventSource(expanded_events);
-
-                        let event_list_calendar_source = event_list_calendar.getEventSources();
-                        event_list_calendar_source.forEach((source) => {
-                            source.remove();
-                        });
-                        event_list_calendar.addEventSource(expanded_events);
-                    }
-                }
-            }
-        }
+        eventClick: handleCancellationClick,
     });
-    event_cancel_calendar.render();
 
+    // イベントリスナーの登録
+    allDayCheckbox?.addEventListener("click", updateTimeInputVisibility);
 
-    all_day_check?.addEventListener("click",() =>{change_end_date_format();});
+    // カレンダー共通処理
 
-    //終了日の入力方法を変更する（時間or日付）
-    function change_end_date_format(){
-        if(all_day_check.checked){
-            // altinputの要素を取得して非表示にする
-            start_time.style.display = "none";
-            end_time.style.display = "none";
-            //start_dt.value                            = start_day.value;
-            //end_dt.value                              = end_day.value;
-        }else{
-            // altinputの要素を取得して非表示にする
-            start_time.style.display = "inline";
-            end_time.style.display ="inline";
-            //start_dt.value                      = start_day.value   + " " + start_time.value;
-            //end_dt.value                        = end_day.value     + " " + end_time.value;
-        }
-    };
+    function createCalendar(element, config) {
+        // 描画処理
+        const calendar = new FullCalendar.Calendar(element, config);
 
-    // イベント登録画面の初期化
-    function event_modal_reset(){
-        //終日ボタンにチェックがついていたらチェックを外す
-        if(all_day_check.checked){
-            all_day_check.checked=false;
-        };
-        // title欄を空白にする
-        document.querySelector("[name='title']").value = "";
+        calendar.render();
+
+        return calendar;
     }
 
-    function event_click(info){
+    function replaceCalendarEvents(targetCalendar, events) {
+        // イベントを最新のデータに置き換える
+
+        const eventSources = targetCalendar.getEventSources();
+
+        eventSources.forEach((source) => {
+            source.remove();
+        });
+
+        targetCalendar.addEventSource(events);
+    }
+
+    // 予定登録・編集フォームの制御
+    function initializeDateTimeInputs(
+        start,
+        end,
+        displayEndDate = end ?? start,
+    ) {
+        initializePicker(startDateInput, datePickerConfig, start);
+        initializePicker(startTimeInput, timePickerConfig, start);
+
+        initializePicker(endDateInput, datePickerConfig, displayEndDate);
+        initializePicker(endTimeInput, timePickerConfig, end);
+
+        initializePicker(repeatEndDateInput, datePickerConfig, displayEndDate);
+    }
+
+    function initializePicker(input, config, defaultDate) {
+        flatpickr(input, {
+            ...config,
+            defaultDate,
+        });
+    }
+
+    function updateTimeInputVisibility() {
+        const display = allDayCheckbox.checked ? "none" : "inline";
+
+        startTimeInput.style.display = display;
+        endTimeInput.style.display = display;
+    }
+
+    function setAllDay(isAllDay) {
+        // 終日イベントのチェックボックスを設定し、時刻入力欄の表示を更新する
+        allDayCheckbox.checked = isAllDay;
+        updateTimeInputVisibility();
+    }
+
+    function resetEventModal() {
+        // 予定登録・編集フォームの初期化
+        setAllDay(false);
+        titleInput.value = "";
+    }
+
+    // イベントハンドラー
+    function handleDateSelect(info) {
         if (!canEditEvent) {
             return;
         }
-        event_id = info.event.id;
-        title = info.event.title;
-
-        // 開始日と終了日を設定する
-        config_dt.defaultDate = info.event.start;
-
-        // 開始日の日付を設定
-        flatpickr("#start_day", config_dt);
-
-        //　終了日の日付を設定
-        if(!info.event.end){
-            //　info.event.endが存在しない場合、開始日と同じ値を入力する
-            flatpickr("#end_day", config_dt);
-        }else{
-            //　info.event.endが存在する場合、その値を入力する
-            config_dt.defaultDate = info.event.end;
-            flatpickr("#end_day", config_dt);
-        }
-        
-
-        config_time.defaultDate = info.event.start;
-        flatpickr("#start_time", config_time);
-        config_time.defaultDate = info.event.end;
-        flatpickr("#end_time", config_time);
-
-        if(info.event.allDay==true){
-            console.log("これは終日イベントです");
-            if(!all_day_check.checked){
-                all_day_check.click();
-            }
-        }else{
-            if(all_day_check.checked){
-                all_day_check.click();
-            }
-        }
-        
-        // イベントのタイトルを取得して表示する
-        document.querySelector("[name='title']").value = info.event.title;
-        
-        //イベント編集用のviewへのリンクをaction属性に設定(id=0)
-        edit_event = edit_event.replace("0", event_id);
+        resetEventModal();
 
         document.event_edit.action = edit_event;
-        // HTML側で作成したURLを編集してイベント削除のURLを作成する
-        if (info.event.extendedProps.repeat){
-            document.querySelector("[name='cancel_dt']").value = start_day.value;
-            delete_event_form.action    = event_repeat_cancel_url.replace('0', event_id);
-        }else{
-            delete_event_form.action = delete_url.replace('0', event_id);            ;
-            console.log(delete_event_form.action);
-        }
-        
-        flatpickr("[name='stop']",config_dt);
-        
-        // 削除ボタンが非表示の場合に表示を切り替える
-        if(delete_event_form.style.display == "none"){
-            delete_event_form.style.display = "";
+
+        deleteEventForm.style.display = "none";
+
+        setAllDay(info.allDay);
+
+        const displayEndDate = new Date(info.end);
+
+        // FullCalendarの選択終了日は範囲に含まれないため、表示用に1日前へ補正する
+        if (info.allDay) {
+            displayEndDate.setDate(displayEndDate.getDate() - 1);
         }
 
-        document.querySelector('#register').click();
+        initializeDateTimeInputs(info.start, info.end, displayEndDate);
+
+        document.querySelector("#register").click();
+    }
+
+    function handleEventClick(info) {
+        // 予定編集フォームの表示
+        if (!canEditEvent) {
+            return;
+        }
+
+        const eventId = info.event.id;
+
+        initializeDateTimeInputs(info.event.start, info.event.end);
+
+        setAllDay(info.event.allDay);
+
+        titleInput.value = info.event.title;
+
+        const editEventUrl = edit_event.replace("0", eventId);
+
+        document.event_edit.action = editEventUrl;
+        // HTML側で作成したURLを編集してイベント削除のURLを作成する
+        if (info.event.extendedProps.repeat) {
+            document.querySelector("[name='cancel_dt']").value =
+                startDateInput.value;
+            deleteEventForm.action = event_repeat_cancel_url.replace(
+                "0",
+                eventId,
+            );
+        } else {
+            deleteEventForm.action = delete_url.replace("0", eventId);
+        }
+
+        deleteEventForm.style.display = "";
+
+        document.querySelector("#register").click();
+    }
+
+    function handleCancellationClick(info) {
+        if (!canEditEvent) {
+            return;
+        }
+
+        const cancellationId = info.event.id;
+        const csrfToken = Cookies.get("csrftoken");
+        const url = event_repeat_cancel_delete_url.replace("0", cancellationId);
+
+        const isConfirmed = confirm(
+            "このイベントの繰り返しキャンセルを取り消しますか？",
+        );
+        if (isConfirmed) {
+            const request = new XMLHttpRequest();
+
+            request.open("POST", url);
+
+            request.setRequestHeader("X-CSRFToken", csrfToken);
+
+            request.send();
+
+            request.onreadystatechange = function () {
+                if (request.readyState === 4 && request.status === 200) {
+                    const responseData = JSON.parse(request.responseText);
+
+                    // 更新後の予定とキャンセル情報を取得
+                    const updatedCancellations = JSON.parse(
+                        responseData["events_cancel"],
+                    );
+                    const expandedEvents = JSON.parse(responseData["events"]);
+
+                    // カレンダーの表示内容を更新
+                    replaceCalendarEvents(
+                        cancellationListCalendar,
+                        updatedCancellations,
+                    );
+                    replaceCalendarEvents(calendar, expandedEvents);
+                    replaceCalendarEvents(eventListCalendar, expandedEvents);
+                }
+            };
+        }
     }
 });
