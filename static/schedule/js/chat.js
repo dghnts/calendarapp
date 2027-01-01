@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setSettignsButton();
 
     document
-        .querySelector("#create_chat_form")
+        .querySelector("#chat-create-form")
         ?.addEventListener("submit", function (e) {
             e.preventDefault();
 

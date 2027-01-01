@@ -1,19 +1,19 @@
 /* イベント登録時のmodalの設定*/
-#input_event {
+#event-fields {
     text-align: left;
 }
 
-#input_event li {
+#event-fields li {
     list-style: none;
     margin-left: 0;
 }
 
-#input_event label {
+#event-fields label {
     width: 119px;
 }
 
-#start_input,
-#end_input {
+#event-start-fields,
+#event-end-fields {
     margin: 0.5rem;
 }
 

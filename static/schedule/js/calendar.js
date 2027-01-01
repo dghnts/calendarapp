@@ -2,23 +2,25 @@ window.addEventListener("load", function () {
     // 画面要素の取得
     // 予定登録・編集フォーム
     const allDayCheckbox = document.querySelector("[name='all_day']");
-    const startDateInput = document.getElementById("start_day");
-    const startTimeInput = document.getElementById("start_time");
-    const endDateInput = document.getElementById("end_day");
-    const endTimeInput = document.getElementById("end_time");
+    const startDateInput = document.getElementById("event-start-date");
+    const startTimeInput = document.getElementById("event-start-time");
+    const endDateInput = document.getElementById("event-end-date");
+    const endTimeInput = document.getElementById("event-end-time");
 
     const calendarElement = document.querySelector("#calendar");
     const canEditEvent = calendarElement.dataset.canEditEvent === "true";
-    const deleteEventForm = document.delete_event;
+    const deleteEventForm = document.getElementById("event-delete-form");
 
     const cancellationListElement = document.getElementById(
-        "event_cancel_calendar",
+        "cancellation-list",
     );
 
-    const eventListElement = document.getElementById("event_list_calendar");
+    const eventListElement = document.getElementById("event-list");
     const titleInput = document.querySelector("[name='title']");
 
     const repeatEndDateInput = document.querySelector("[name='stop']");
+
+    const eventForm = document.getElementById("event-form");
 
     // 日付・時刻入力の共通設定
     flatpickr.localize(flatpickr.l10ns.ja);
@@ -162,7 +164,7 @@ window.addEventListener("load", function () {
         }
         resetEventModal();
 
-        document.event_edit.action = edit_event;
+        eventForm.action = edit_event;
 
         deleteEventForm.style.display = "none";
 
@@ -177,7 +179,7 @@ window.addEventListener("load", function () {
 
         initializeDateTimeInputs(info.start, info.end, displayEndDate);
 
-        document.querySelector("#register").click();
+        document.querySelector("#event-modal-button").click();
     }
 
     function handleEventClick(info) {
@@ -196,7 +198,7 @@ window.addEventListener("load", function () {
 
         const editEventUrl = edit_event.replace("0", eventId);
 
-        document.event_edit.action = editEventUrl;
+        eventForm.action = editEventUrl;
         // HTML側で作成したURLを編集してイベント削除のURLを作成する
         if (info.event.extendedProps.repeat) {
             document.querySelector("[name='cancel_dt']").value =
@@ -211,7 +213,7 @@ window.addEventListener("load", function () {
 
         deleteEventForm.style.display = "";
 
-        document.querySelector("#register").click();
+        document.querySelector("#event-modal-button").click();
     }
 
     function handleCancellationClick(info) {
